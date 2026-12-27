@@ -2,6 +2,10 @@
 
 Changes describe source versions; they do not imply a Web Store listing, published package or release tag.
 
+## Unreleased
+
+- Link the app back to the Selimoglu studio and keep one support link, in the footer.
+
 ## 0.1.0 — Initial source version
 
 ### Added

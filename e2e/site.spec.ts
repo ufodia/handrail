@@ -42,10 +42,9 @@ test('installation site offers a real limited-permission extension ZIP and reada
   const practiceLink = page.getByRole('link', { name: 'Open practice page', exact: false }).first();
   const practiceUrl = new URL('practice.html', page.url()).href;
   await expect(practiceLink).toHaveJSProperty('href', practiceUrl);
-  await expect(page.getByRole('link', { name: /coffee/i }).first()).toHaveAttribute(
-    'href',
-    'https://buymeacoffee.com/ufodia',
-  );
+  await expect(
+    page.getByRole('contentinfo').getByRole('link', { name: /support/i }),
+  ).toHaveAttribute('href', 'https://buymeacoffee.com/ufodia');
   await page.screenshot({ path: info.outputPath('site.png'), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
