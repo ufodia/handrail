@@ -3,6 +3,19 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/((?!google6beb3f6bb777667e\\.html).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "handrail-neon.vercel.app"
+        }
+      ],
+      "destination": "https://handrail.selimoglu.org/$1",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

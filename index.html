@@ -3,17 +3,70 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Handrail: On-Page Guides for Chrome and Edge</title>
     <meta
       name="description"
-      content="A little guidance, right where it matters. Open source, built by ufodia."
+      content="Record a few clicks and turn them into a guide on the page itself. A free, open-source extension for Chrome and Edge that leaves every click to the person."
     />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Selimoglu Idea Foundry" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Handrail: On-Page Guides for Chrome and Edge" />
+    <meta
+      property="og:description"
+      content="Record a few clicks and turn them into a guide on the page itself. A free, open-source extension for Chrome and Edge that leaves every click to the person."
+    />
+    <meta property="og:url" content="https://handrail.selimoglu.org/" />
+    <meta property="og:image" content="https://handrail.selimoglu.org/social-card.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Handrail: the tool with its example open" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://handrail.selimoglu.org/#site",
+            "name": "Handrail",
+            "url": "https://handrail.selimoglu.org/",
+            "publisher": { "@id": "https://selimoglu.org/#atelier" }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://selimoglu.org/handrail/#app",
+            "name": "Handrail",
+            "url": "https://handrail.selimoglu.org/",
+            "description": "Handrail is a free, open-source extension for Chrome and Edge that turns a web task into an on-page guide. It highlights the next button. The person following the guide makes every click.",
+            "inLanguage": "en",
+            "applicationCategory": "BrowserApplication",
+            "operatingSystem": "Google Chrome, Microsoft Edge",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "license": "https://github.com/ufodia/handrail/blob/main/LICENSE",
+            "screenshot": "https://selimoglu.org/assets/products/handrail.webp",
+            "subjectOf": { "@type": "WebPage", "url": "https://selimoglu.org/handrail/" },
+            "sameAs": ["https://github.com/ufodia/handrail"],
+            "author": {
+              "@type": "Person",
+              "@id": "https://selimoglu.org/#founder",
+              "name": "Yusuf Selimoğlu",
+              "url": "https://selimoglu.org/"
+            },
+            "publisher": {
+              "@type": "Organization",
+              "@id": "https://selimoglu.org/#atelier",
+              "name": "Selimoglu Idea Foundry",
+              "url": "https://selimoglu.org/"
+            }
+          }
+        ]
+      }
+    </script>
     <meta name="theme-color" content="#233d52" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Handrail — A little guidance, right where it matters.</title>
     <link rel="canonical" href="https://handrail.selimoglu.org/" />
-    <meta property="og:image" content="https://handrail.selimoglu.org/social-preview.png" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://handrail.selimoglu.org/social-preview.png" />
   </head>
   <body>
     <nav class="foundry-bar" aria-label="Selimoglu Idea Foundry">
@@ -32,11 +85,75 @@
             d="M79 4C80 16 84 21 95 22C84 23 80 27 79 40C77 27 74 23 62 22C74 21 77 16 79 4Z"
           /></svg
         >Selimoglu</a
-      ><a href="https://selimoglu.org/#project-handrail"
+      ><a href="https://selimoglu.org/handrail/"
         ><span aria-hidden="true">←</span> Back to the studio</a
       >
     </nav>
-    <div id="app"></div>
+    <div id="app">
+      <div class="foundry-start">
+        <h1>Turn a web task into a guide on the page</h1>
+        <p>
+          Record a few clicks and turn them into a guide on the page itself. A free, open-source
+          extension for Chrome and Edge that leaves every click to the person.
+        </p>
+        <noscript
+          ><p>
+            This tool needs JavaScript. You can still read
+            <a href="https://selimoglu.org/handrail/">How Handrail works</a>
+          </p></noscript
+        >
+      </div>
+    </div>
+    <aside class="foundry-about" aria-labelledby="foundry-about-title">
+      <div>
+        <div>
+          <h2 id="foundry-about-title">About Handrail</h2>
+          <p>
+            Handrail is a free, open-source extension for Chrome and Edge that turns a web task into
+            an on-page guide. It highlights the next button. The person following the guide makes
+            every click.
+          </p>
+          <dl>
+            <div>
+              <dt>Takes</dt>
+              <dd>Your own clicks on buttons and links</dd>
+            </div>
+            <div>
+              <dt>Gives back</dt>
+              <dd>A guide of up to 40 steps, shareable as JSON</dd>
+            </div>
+            <div>
+              <dt>Runs in</dt>
+              <dd>Desktop Chrome and Edge, installed by hand</dd>
+            </div>
+            <div>
+              <dt>Price</dt>
+              <dd>Free, MIT licence</dd>
+            </div>
+          </dl>
+        </div>
+        <div>
+          <h3>What it leaves to you</h3>
+          <ul>
+            <li>It is not in the Chrome Web Store. You install it in developer mode.</li>
+            <li>
+              A guide belongs to one website address. A redesign can mean recording a step again.
+            </li>
+            <li>Text fields, embedded frames and shadow DOM controls are not recorded.</li>
+            <li>
+              A shared guide can contain page paths and button names. Read it before you send it.
+            </li>
+          </ul>
+          <p>Guides are kept in the extension’s local storage. What people type is not recorded.</p>
+        </div>
+        <nav aria-label="About Handrail">
+          <a href="https://selimoglu.org/handrail/">How Handrail works</a
+          ><a href="https://github.com/ufodia/handrail">Source code</a
+          ><a href="https://selimoglu.org/#work">All 11 tools</a
+          ><a href="https://selimoglu.org/tr/handrail/" hreflang="tr" lang="tr">Türkçe</a>
+        </nav>
+      </div>
+    </aside>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
