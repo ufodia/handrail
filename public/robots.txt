@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://handrail-neon.vercel.app/sitemap.xml
+Sitemap: https://handrail.selimoglu.org/sitemap.xml

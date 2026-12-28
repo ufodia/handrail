@@ -18,7 +18,7 @@
 
 ![Actual Handrail extension guiding a practice task on the page](docs/assets/workspace.png)
 
-[Public project site](https://handrail-neon.vercel.app/)
+[Public project site](https://handrail.selimoglu.org/)
 
 ## Help that stays next to the task
 
