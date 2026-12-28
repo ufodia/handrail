@@ -182,6 +182,52 @@ for (const mutation of ['missing', 'ambiguous', 'changed label'] as const) {
   });
 }
 
+test('a changed selector requires review of one exact matching control', async ({ extension }) => {
+  const { page } = extension;
+  await page.goto(practice);
+  await extension.seed([guideFixture()]);
+  const popup = await extension.openPopup();
+  await popup.click('select-guide');
+  await popup.click('follow-guide');
+  await popup.close();
+  await expect.poll(async () => (await extension.state()).session?.status).toBe('active');
+  await page.evaluate(() => {
+    document.getElementById('open-preferences')!.id = 'new-preferences-id';
+  });
+  await expect.poll(async () => (await extension.state()).session?.status).toBe('paused');
+  const panel = page.locator(overlay);
+  await panel.getByRole('button', { name: 'Review possible target' }).click();
+  await expect(panel).toContainText('Possible match highlighted');
+  expect((await extension.state()).session?.stepIndex).toBe(0);
+  await panel.getByRole('button', { name: 'Use reviewed target' }).click();
+  await expect.poll(async () => (await extension.state()).session?.status).toBe('active');
+  expect((await extension.state()).session?.stepIndex).toBe(0);
+  await page.getByRole('button', { name: 'Open preferences', exact: true }).click();
+  await expect.poll(async () => (await extension.state()).session?.status).toBe('complete');
+});
+
+test('ambiguous replacement labels are never offered for review', async ({ extension }) => {
+  const { page } = extension;
+  await page.goto(practice);
+  await extension.seed([guideFixture()]);
+  const popup = await extension.openPopup();
+  await popup.click('select-guide');
+  await popup.click('follow-guide');
+  await popup.close();
+  await expect.poll(async () => (await extension.state()).session?.status).toBe('active');
+  await page.evaluate(() => {
+    const original = document.getElementById('open-preferences')!;
+    original.id = 'new-preferences-id';
+    const duplicate = original.cloneNode(true) as HTMLElement;
+    duplicate.id = 'another-preferences-id';
+    original.after(duplicate);
+  });
+  await expect.poll(async () => (await extension.state()).session?.status).toBe('paused');
+  await expect(
+    page.locator(overlay).getByRole('button', { name: 'Review possible target' }),
+  ).toHaveCount(0);
+});
+
 test('cross-origin navigation revokes the active session until explicit action re-entry', async ({
   extension,
 }) => {

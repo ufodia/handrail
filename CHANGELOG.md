@@ -4,6 +4,8 @@ Changes describe source versions; they do not imply a Web Store listing, publish
 
 ## Unreleased
 
+- Offer an explicitly reviewed, session-only target when a saved selector disappears and one exact tag, role and name match remains on the same page. Ambiguous matches still pause.
+
 - Link the app back to the Selimoglu studio and keep one support link, in the footer.
 - Give search engines and link previews an accurate title, description and share image, describe the tool in structured data, and link the page to its guide on selimoglu.org.
 - Show what the tool takes, gives back and leaves to you below the app. The text is in the page itself, so it can be read without JavaScript.

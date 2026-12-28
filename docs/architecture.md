@@ -40,6 +40,14 @@ It captures the target's pathname, bounded selector, tag, role, normalized label
 
 Replay requires the exact pathname, one selector match, a supported visible target and matching tag/role/name. A mismatch pauses instead of selecting a guessed alternative. A mutation observer plus bounded scheduling responds to DOM, size, scroll and path changes.
 
+If the saved selector has no matches, Handrail can offer a possible target for
+review on the same path. It checks at most 1,000 ordinary controls and requires
+one visible, supported match with the exact saved tag, role and name. The person
+must inspect the highlight and choose **Use reviewed target** before replay
+resumes. The candidate is checked again on use and on subsequent clicks. This
+session-only choice does not change the saved guide. Ambiguous, changed-label
+and unsupported targets still require recording the step again.
+
 The overlay lives in its own shadow root. Its highlight does not intercept clicks on the target; the person still operates the real page. **Show target** scrolls, while pause/resume/stop controls change only the guide session. Removing the session removes its overlay and observers; the installed document listener stays dormant for a later permitted session until the document ends.
 
 ## Build products

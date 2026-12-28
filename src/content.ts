@@ -32,6 +32,8 @@ function install(): void {
   let recordQueue: Promise<void> = Promise.resolve();
   let notice = '';
   let focusedAction: string | null = null;
+  let reviewedTarget: { token: string; stepId: string; element: Element } | null = null;
+  let previewTarget: Element | null = null;
 
   const normalizedName = (value: string): string => value.replace(/\s+/g, ' ').trim();
 
@@ -209,6 +211,36 @@ function install(): void {
     return unique(selector, element) ? selector : null;
   }
 
+  // Only suggest a replacement when the saved selector disappeared. Require an
+  // exact, unique identity on the same page and let the person review it first.
+  function fallbackFor(step: GuideStep): Element | null {
+    const page = normalizePageUrl(location.href);
+    if (!session || page.origin !== session.origin || page.pathname !== step.pathname) return null;
+    try {
+      if (document.querySelectorAll(step.selector).length !== 0) return null;
+      const controls = document.querySelectorAll(
+        'button,a[href],summary,[role="button"],[role="link"]',
+      );
+      if (controls.length > 1000) return null;
+      let match: Element | null = null;
+      for (const element of controls) {
+        if (
+          element.localName !== step.tag ||
+          controlRole(element) !== step.role ||
+          !supported(element) ||
+          !visible(element) ||
+          controlName(element) !== step.name
+        )
+          continue;
+        if (match) return null;
+        match = element;
+      }
+      return match;
+    } catch {
+      return null;
+    }
+  }
+
   function targetFor(step: GuideStep): { element?: Element; reason?: string } {
     const page = normalizePageUrl(location.href);
     if (!session || page.origin !== session.origin || page.pathname !== step.pathname)
@@ -220,6 +252,14 @@ function install(): void {
       matches = document.querySelectorAll(step.selector);
     } catch {
       return { reason: 'The saved selector is no longer usable. Record this control again.' };
+    }
+    if (
+      matches.length === 0 &&
+      reviewedTarget?.token === session.token &&
+      reviewedTarget.stepId === step.id
+    ) {
+      const candidate = fallbackFor(step);
+      if (candidate && candidate === reviewedTarget.element) return { element: candidate };
     }
     if (matches.length !== 1)
       return {
@@ -260,6 +300,8 @@ function install(): void {
     host = null;
     shadow = null;
     target = null;
+    reviewedTarget = null;
+    previewTarget = null;
     session = null;
     notice = '';
     busy = false;
@@ -335,7 +377,20 @@ function install(): void {
         : session.status === 'complete'
           ? 'You completed every step yourself.'
           : `${session.stepIndex + 1} / ${session.guide.steps.length} · ${step?.instruction ?? 'Review this guide in the popup.'}`;
+    const candidate =
+      session.mode === 'replay' && session.status === 'paused' && step ? fallbackFor(step) : null;
+    if (previewTarget !== candidate) previewTarget = null;
+    const usingReviewed =
+      !!step &&
+      reviewedTarget?.token === session.token &&
+      reviewedTarget.stepId === step.id &&
+      target === reviewedTarget.element;
     get('.message').textContent =
+      (previewTarget
+        ? 'Possible match highlighted. Check that it is the intended control before using it.'
+        : usingReviewed
+          ? 'Using the target you reviewed for this session. Your click is still required.'
+          : '') ||
       notice ||
       session.reason ||
       (session.mode === 'record'
@@ -361,8 +416,48 @@ function install(): void {
             }),
         ),
       );
-    } else if (session.status === 'paused')
-      actions.append(button('Resume', () => void command({ type: 'RESUME_SESSION' }), true));
+    } else if (session.status === 'paused') {
+      if (candidate && step) {
+        if (previewTarget === candidate) {
+          actions.append(
+            button(
+              'Use reviewed target',
+              () => {
+                const current = fallbackFor(step);
+                if (!session || current !== candidate) {
+                  previewTarget = null;
+                  notice = 'The possible target changed. Review the page again.';
+                  render();
+                  return;
+                }
+                reviewedTarget = { token: session.token, stepId: step.id, element: current };
+                previewTarget = null;
+                void command({ type: 'RESUME_SESSION' });
+              },
+              true,
+            ),
+          );
+        } else {
+          actions.append(
+            button('Review possible target', () => {
+              previewTarget = candidate;
+              candidate.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+              render();
+            }),
+          );
+        }
+      }
+      actions.append(
+        button(
+          'Resume',
+          () => {
+            previewTarget = null;
+            void command({ type: 'RESUME_SESSION' });
+          },
+          true,
+        ),
+      );
+    }
     if (session.mode === 'record') {
       const save = button(
         'Save recording',
@@ -398,8 +493,9 @@ function install(): void {
       focusedAction = null;
     }
     const highlight = get<HTMLDivElement>('.highlight');
-    if (target && session.status === 'active' && session.mode === 'replay') {
-      const rect = target.getBoundingClientRect();
+    const highlighted = session.status === 'paused' ? previewTarget : target;
+    if (highlighted && session.mode === 'replay') {
+      const rect = highlighted.getBoundingClientRect();
       highlight.style.cssText = `display:block;left:${rect.left - 4}px;top:${rect.top - 4}px;width:${rect.width + 8}px;height:${rect.height + 8}px`;
     } else highlight.style.display = 'none';
   }
@@ -601,6 +697,19 @@ function install(): void {
         sendResponse({ ok: false });
         return false;
       }
+      // Activation rotates the session token. Carry only the target explicitly
+      // reviewed for this same paused guide step into that activation.
+      if (
+        reviewedTarget &&
+        session?.status === 'paused' &&
+        reviewedTarget.token === session.token &&
+        incoming.status === 'active' &&
+        incoming.guide.id === session.guide.id &&
+        incoming.stepIndex === session.stepIndex &&
+        incoming.guide.steps[incoming.stepIndex]?.id === reviewedTarget.stepId
+      )
+        reviewedTarget.token = incoming.token;
+      else if (reviewedTarget?.token !== incoming.token) reviewedTarget = null;
       session = incoming;
       target = null;
       notice = '';
